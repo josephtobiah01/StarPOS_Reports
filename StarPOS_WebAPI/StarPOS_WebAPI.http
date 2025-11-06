@@ -1,0 +1,11 @@
+@StarPOS_WebAPI_HostAddress = http://localhost:5194
+
+GET {{StarPOS_WebAPI_HostAddress}}/todos/
+Accept: application/json
+
+###
+
+GET {{StarPOS_WebAPI_HostAddress}}/todos/1
+Accept: application/json
+
+###

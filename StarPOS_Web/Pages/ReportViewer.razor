@@ -1,0 +1,89 @@
+﻿@page "/"
+@page "/ReportViewer"
+
+@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components
+@using StarPOS_Web.Data;
+@using StarPOS_Web.Services
+
+@inject IJSRuntime JSRuntime
+@inject ReportParameterService _reportParameterService;
+@inject NavigationManager _navigationManager;
+
+<div class="form-group">
+    <label>Date From:</label>
+    <input type="date" @bind="dateFrom" class="form-control" />
+
+    <label>Date To:</label>
+    <input type="date" @bind="dateTo" class="form-control" />
+
+    <label>Locations:</label>
+    <select multiple @bind="selectedLocations" class="form-control" >
+        <option value="" disabled selected hidden>Locations</option>
+        <option value="0" disabled selected hidden>Select All</option>
+        <option value="13">Black Hide</option>
+    </select>
+
+    <label>Terminals:</label>
+    <select multiple @bind="selectedTerminals" class="form-control">
+        <option value="" disabled selected hidden>Terminals</option>
+        <option value="0" disabled selected hidden>Select All</option>
+        <option value="68">BH Main Bar</option>
+        <option value="69">BH Main Bar 2</option>
+    </select>
+</div>
+
+<button @onclick="OpenNewReportTab" class="btn btn-primary" style="margin-bottom: 10px;">Daily Summary</button>
+
+<div id="report-viewer" style="width:100%; height: calc(100vh - 50px)" />
+
+@code {
+    private DateTime dateFrom = DateTime.Today.AddDays(-1);
+    private DateTime dateTo = DateTime.Today;
+    private string[] selectedLocations = Array.Empty<string>();  
+    private string[] selectedTerminals = Array.Empty<string>();
+    private bool isReportVisible = false;
+
+    
+
+    private async Task OpenNewReportTab()
+    {
+
+        var tabId = Guid.NewGuid();
+
+        // var locations = selectedLocations.Contains("all") ? new List<int> { 13 } : selectedLocations.Select(int.Parse).ToList();
+        // var terminals = selectedTerminals.Contains("all") ? new List<int> { 68, 69 } : selectedTerminals.Select(int.Parse).ToList();
+
+        string locations = selectedLocations.Any() ? string.Join(",", selectedLocations) : string.Empty;
+        string terminals = selectedTerminals.Any() ? string.Join(",", selectedTerminals) : string.Empty;
+
+
+        _reportParameterService.SetParameters(tabId, dateFrom, dateTo, locations, terminals);
+
+        _navigationManager.NavigateTo($"/ReportTab/{tabId}");
+
+        dateFrom = DateTime.Today.AddDays(-1);
+        dateTo = DateTime.Today;
+        selectedLocations = Array.Empty<string>();
+        selectedTerminals = Array.Empty<string>();
+    }
+
+
+    
+
+    private async Task FetchReportData()
+    {
+		BoldReportViewerOptions viewerOptions = new BoldReportViewerOptions();
+        
+
+        viewerOptions.ReportName = "DailySummaryReportMVB2";
+        viewerOptions.ServiceURL = "api/BoldReportsAPI";
+        // viewerOptions.parameter
+        
+
+        await JSRuntime.InvokeVoidAsync("BoldReports.RenderViewer", "report-viewer", viewerOptions);
+    }
+
+
+    
+}

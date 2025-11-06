@@ -1,0 +1,111 @@
+﻿<div class="top-row pl-4 navbar navbar-dark">
+    <a class="navbar-brand" href="">StarPOS_Web</a>
+    <button class="navbar-toggler" @onclick="ToggleNavMenu">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+</div>
+
+<div class="@NavMenuCssClass" @onclick="ToggleNavMenu">
+    <ul class="nav flex-column">
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Daily Summary</span>
+            </NavLink>
+        </li>
+
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="SalesReport" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Sales</span>
+            </NavLink>
+        </li>
+
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="ProfitReport" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Profit</span>
+            </NavLink>
+        </li>
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="DiscountsPromotionsReport" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Discounts/Promotions</span>
+            </NavLink>
+        </li>
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="HourlyTotals7DaySummaryReport" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Hourly totals (7 Day Summary)</span>
+            </NavLink>
+        </li>
+        <li class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center text-nowrap w-100" href="BestWorstSellersReport" Match="NavLinkMatch.All">
+                <span class="oi oi-home me-2" aria-hidden="true"></span>  <span>Best Sellers</span>
+            </NavLink>
+        </li>
+    </ul>
+</div>
+
+@if (ReportTabs.Count > 0)
+{
+    <div class="tabs-container">
+        <ul class="nav nav-tabs">
+            @foreach (var tab in ReportTabs)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(tab.IsActive ? "active" : "")" @onclick="() => SelectTab(tab.Id)">
+                        Report @tab.Index <span @onclick="() => CloseTab(tab.Id)" style="cursor:pointer;">✖</span>
+                    </a>
+                </li>
+            }
+        </ul>
+
+        <div class="tab-content">
+            @if (ActiveTab != null)
+            {
+                <iframe src="/ReportTab/@ActiveTab.Id" width="100%" height="600px"></iframe>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool collapseNavMenu = true;
+    private string NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+
+    private List<ReportTab> ReportTabs = new();
+    private ReportTab ActiveTab;
+
+    public void AddNewTab(Guid tabId)
+    {
+        var newTab = new ReportTab
+            {
+                Id = tabId,
+                Index = ReportTabs.Count + 1,
+                IsActive = true
+            };
+
+        foreach (var tab in ReportTabs) tab.IsActive = false; // Deactivate other tabs
+        ReportTabs.Add(newTab);
+        ActiveTab = newTab;
+        StateHasChanged();
+    }
+
+    private void SelectTab(Guid tabId)
+    {
+        foreach (var tab in ReportTabs) tab.IsActive = (tab.Id == tabId);
+        ActiveTab = ReportTabs.FirstOrDefault(t => t.Id == tabId);
+        StateHasChanged();
+    }
+
+    private void CloseTab(Guid tabId)
+    {
+        ReportTabs.RemoveAll(t => t.Id == tabId);
+        ActiveTab = ReportTabs.LastOrDefault(); // Select last opened tab
+        StateHasChanged();
+    }
+
+    class ReportTab
+    {
+        public Guid Id { get; set; }
+        public int Index { get; set; }
+        public bool IsActive { get; set; }
+    }
+}

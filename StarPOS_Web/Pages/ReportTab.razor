@@ -1,0 +1,49 @@
+﻿@page "/ReportTab/{tabId:guid}"
+
+
+@using StarPOS_Web.Data
+@using StarPOS_Web.Services
+
+
+@inject ReportParameterService _reportParameterService
+@inject IJSRuntime JSRuntime
+
+<h3>Report Viewer - Tab</h3>
+
+<div id="report-viewer" style="width:100%; height: calc(100vh - 50px)" />
+
+
+
+@code {
+
+    [Parameter] public Guid tabId { get; set; }
+
+
+    // protected override async void OnInitialized()
+    // {
+    //     await RenderReport();
+    // }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender){
+            RenderReport();
+        }
+        
+        base.OnAfterRender(firstRender);
+    }
+
+    private void RenderReport()
+    {
+
+        
+
+        BoldReportViewerOptions viewerOptions = new()
+            {
+                ReportName = "DailySummaryReportMVB2",
+                ServiceURL = $"/api/BoldReportsAPI",
+            };
+
+        JSRuntime.InvokeVoidAsync("BoldReports.RenderViewer", "report-viewer", viewerOptions);
+    }
+}
